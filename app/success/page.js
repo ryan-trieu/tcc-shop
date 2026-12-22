@@ -1,6 +1,26 @@
-"use client";
+import { redirect } from "next/navigation";
+import Stripe from "stripe";
 
-export default function SuccessPage() {
+// Always check Stripe on each visit; never serve a cached confirmation.
+export const dynamic = "force-dynamic";
+
+const stripe = new Stripe(process.env.STRIPE_SECRET_KEY);
+
+async function isPaidSession(sessionId) {
+  // Checkout Session IDs look like cs_test_... / cs_live_...
+  if (typeof sessionId !== "string" || !sessionId.startsWith("cs_")) return false;
+  try {
+    const session = await stripe.checkout.sessions.retrieve(sessionId);
+    return session.payment_status === "paid";
+  } catch {
+    return false; // unknown/invalid session
+  }
+}
+
+export default async function SuccessPage({ searchParams }) {
+  const paid = await isPaidSession(searchParams?.session_id);
+  if (!paid) redirect("/");
+
   return (
     <div className="success-page">
       <div className="success-box">

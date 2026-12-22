@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { PRODUCTS } from "@/lib/products";
 
 /* ───── tiny icons (inline SVG) ───── */

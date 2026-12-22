@@ -10,10 +10,20 @@ export async function POST(request) {
 
     // Validate and build line items from server-side product data
     // (never trust prices sent from the client)
+    if (!Array.isArray(items) || items.length === 0 || items.length > 20) {
+      return NextResponse.json({ error: "Invalid cart" }, { status: 400 });
+    }
+
     const line_items = items.map((item) => {
-      const product = PRODUCTS_BY_ID[item.productId];
+      const product = PRODUCTS_BY_ID[item?.productId];
       if (!product) {
-        throw new Error(`Unknown product: ${item.productId}`);
+        throw new Error(`Unknown product: ${item?.productId}`);
+      }
+      if (!Number.isInteger(item.qty) || item.qty < 1 || item.qty > 10) {
+        throw new Error("Invalid quantity");
+      }
+      if (!product.sizes.includes(item.size) || !product.colors.includes(item.color)) {
+        throw new Error("Invalid size or color");
       }
       return {
         price_data: {
